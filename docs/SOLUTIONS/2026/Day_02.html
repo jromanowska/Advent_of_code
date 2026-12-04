@@ -171,6 +171,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#the-puzzle" id="toc-the-puzzle" class="nav-link" data-scroll-target="#the-puzzle">The puzzle</a></li>
   <li><a href="#the-solution" id="toc-the-solution" class="nav-link" data-scroll-target="#the-solution">The solution</a></li>
   </ul></li>
+  <li><a href="#part-2" id="toc-part-2" class="nav-link" data-scroll-target="#part-2">PART 2</a>
+  <ul class="collapse">
+  <li><a href="#the-solution-1" id="toc-the-solution-1" class="nav-link" data-scroll-target="#the-solution-1">The solution</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -282,15 +286,78 @@ Note
 <div id="solution1" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>final_pos <span class="op">=</span> <span class="fl">0</span>;</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>cur_pos <span class="op">=</span> <span class="fl">1</span>;</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> next_p <span class="kw">in</span> input_data_1</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  next_int <span class="op">=</span> chars2int[next_p]</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  cur_dist <span class="op">=</span> dist_mat[cur_pos, next_int]</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  final_pos <span class="op">+=</span> cur_dist</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  cur_pos <span class="op">=</span> <span class="fu">mod</span>(cur_pos <span class="op">+</span> cur_dist, <span class="fl">6</span>)</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  cur_pos <span class="op">=</span> cur_pos <span class="op">==</span> <span class="fl">0</span> ? <span class="fl">6</span> <span class="op">:</span> cur_pos</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">travel_instruction</span>(</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  instr<span class="op">::</span><span class="dt">String</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  cur_pos<span class="op">::</span><span class="dt">Int64</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  final_pos<span class="op">::</span><span class="dt">Int64</span>;</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  chars2int <span class="op">=</span> chars2int,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  dist_mat <span class="op">=</span> dist_mat</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  next_int <span class="op">=</span> chars2int[instr]</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  cur_dist <span class="op">=</span> dist_mat[cur_pos, next_int]</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>  final_pos <span class="op">+=</span> cur_dist</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>  cur_pos <span class="op">=</span> <span class="fu">mod</span>(cur_pos <span class="op">+</span> cur_dist, <span class="fl">6</span>)</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>  cur_pos <span class="op">=</span> cur_pos <span class="op">==</span> <span class="fl">0</span> ? <span class="fl">6</span> <span class="op">:</span> cur_pos</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> (final_pos, cur_pos)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> next_p <span class="kw">in</span> input_data_1</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>  (final_pos, cur_pos) <span class="op">=</span> <span class="fu">travel_instruction</span>(</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">convert</span>(<span class="dt">String</span>, next_p),</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    cur_pos,</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    final_pos</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The robot travelled 3958 in total.</p>
+</section>
+</section>
+<section id="part-2" class="level2">
+<h2 class="anchored" data-anchor-id="part-2">PART 2</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Rearrange the instructions to maximize the travelled distance!</p>
+</div>
+</div>
+<section id="the-solution-1" class="level3">
+<h3 class="anchored" data-anchor-id="the-solution-1">The solution</h3>
+<p>I’m glad I’ve coded the distance matrix :D</p>
+<p>I guess, I’ll have to choose first all the ‘r’s (because it’s starting from ’r’), then maximize the distance each time depending on where it will land after using all the instructions of the same type.</p>
+<div id="solution2" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>start_pos <span class="op">=</span> <span class="fl">1</span>;</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>used_start_pos <span class="op">=</span> <span class="dt">Int64</span>[]; <span class="co"># in the beginning, I haven't used any instructions</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>all_pos <span class="op">=</span> <span class="fu">collect</span>(<span class="fl">1</span><span class="op">:</span><span class="fl">6</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="fu">length</span>(used_start_pos) <span class="op">!=</span> <span class="fl">6</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  cur_row_idx <span class="op">=</span> <span class="fu">mod</span>(start_pos, <span class="fl">6</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  cur_row_idx <span class="op">=</span> cur_row_idx <span class="op">==</span> <span class="fl">0</span> ? <span class="fl">6</span> <span class="op">:</span> cur_row_idx</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  cur_dist_mat_row <span class="op">=</span> <span class="fu">copy</span>(dist_mat[cur_row_idx, <span class="op">:</span>])</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  cur_dist_mat_row[used_start_pos] <span class="op">.=</span> <span class="fl">0</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  (cur_max_dist, cur_max_instrux) <span class="op">=</span> <span class="fu">findmax</span>(cur_dist_mat_row)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  cur_max_instrux_letter <span class="op">=</span> [k for (k, v) <span class="kw">in</span> chars2int if v <span class="op">==</span> cur_max_instrux][<span class="fl">1</span>]</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  all_cur_instrux <span class="op">=</span> <span class="fu">filter</span>(x <span class="op">-&gt;</span> x <span class="op">==</span> cur_max_instrux_letter, input_data_1)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> next_p <span class="kw">in</span> all_cur_instrux</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    (start_pos, cur_row_idx) <span class="op">=</span> <span class="fu">travel_instruction</span>(</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>      <span class="fu">convert</span>(<span class="dt">String</span>, next_p),</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>      cur_row_idx,</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>      start_pos</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">push!</span>(used_start_pos, cur_max_instrux)</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>start_pos <span class="op">-=</span> <span class="fl">1</span>; <span class="co"># I started from 1, while I should have from 0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The maximal distance is 6511!</p>
 
 
 </section>

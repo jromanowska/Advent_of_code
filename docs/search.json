@@ -11,7 +11,7 @@
     "href": "YEARS/2026.html",
     "title": "Year 2026",
     "section": "",
-    "text": "My take on the puzzles in 2026 edition of Advent of Code.\n\n\n\n1\n\n\n\n\n2\n\n\n\n\n3\n\n\n\n\n4\n\n\n\n\n5\n\n\n\n\n6\n\n\n\n\n7\n\n\n\n\n8\n\n\n\n\n9\n\n\n\n\n10\n\n\n\n\n11\n\n\n\n\n12\n\n\n\n\n13\n\n\n\n\n14\n\n\n\n\n15\n\n\n\n\n16\n\n\n\n\n17\n\n\n\n\n18\n\n\n\n\n19\n\n\n\n\n20\n\n\n\n\n21\n\n\n\n\n22\n\n\n\n\n23\n\n\n\n\n24"
+    "text": "My take on the puzzles in 2026 edition of Advent of Code.\n\n\n\n1\n\n\n\n\n2\n\n\n\n\n3\n\n\n\n\n4\n\n\n\n\n5\n\n\n\n\n6\n\n\n\n\n7\n\n\n\n\n8\n\n\n\n\n9\n\n\n\n\n10\n\n\n\n\n11\n\n\n\n\n12"
   },
   {
     "objectID": "YEARS/2022.html",
@@ -599,7 +599,14 @@
     "href": "SOLUTIONS/2026/Day_02.html#part-1",
     "title": "Day 1",
     "section": "PART 1",
-    "text": "PART 1\n\nThe puzzle\n\n\n\n\n\n\nNote\n\n\n\nHow far will the robot be from the start in the end of the instructions?\n\n\n\n\nThe solution\nI need a matrix of distances where each row will give a starting point and each column – next point:\n\n\n6×6 Matrix{Int64}:\n 6  1  2  3  4  5\n 5  6  1  2  3  4\n 4  5  6  1  2  3\n 3  4  5  6  1  2\n 2  3  4  5  6  1\n 1  2  3  4  5  6\n\n\nAnd to get correct distance, I’ll need a dictionary:\n\nchars2int = Dict(\n  \"r\" =&gt; 1,\n  \"o\" =&gt; 2,\n  \"y\" =&gt; 3,\n  \"g\" =&gt; 4,\n  \"b\" =&gt; 5,\n  \"v\" =&gt; 6\n);\n\nThen, for each input letter, I’ll add the number from the matrix.\n\nfinal_pos = 0;\ncur_pos = 1;\nfor next_p in input_data_1\n  next_int = chars2int[next_p]\n  cur_dist = dist_mat[cur_pos, next_int]\n  final_pos += cur_dist\n  cur_pos = mod(cur_pos + cur_dist, 6)\n  cur_pos = cur_pos == 0 ? 6 : cur_pos\nend\n\nThe robot travelled 3958 in total."
+    "text": "PART 1\n\nThe puzzle\n\n\n\n\n\n\nNote\n\n\n\nHow far will the robot be from the start in the end of the instructions?\n\n\n\n\nThe solution\nI need a matrix of distances where each row will give a starting point and each column – next point:\n\n\n6×6 Matrix{Int64}:\n 6  1  2  3  4  5\n 5  6  1  2  3  4\n 4  5  6  1  2  3\n 3  4  5  6  1  2\n 2  3  4  5  6  1\n 1  2  3  4  5  6\n\n\nAnd to get correct distance, I’ll need a dictionary:\n\nchars2int = Dict(\n  \"r\" =&gt; 1,\n  \"o\" =&gt; 2,\n  \"y\" =&gt; 3,\n  \"g\" =&gt; 4,\n  \"b\" =&gt; 5,\n  \"v\" =&gt; 6\n);\n\nThen, for each input letter, I’ll add the number from the matrix.\n\nfinal_pos = 0;\ncur_pos = 1;\n\nfunction travel_instruction(\n  instr::String,\n  cur_pos::Int64,\n  final_pos::Int64;\n  chars2int = chars2int,\n  dist_mat = dist_mat\n)\n  next_int = chars2int[instr]\n  cur_dist = dist_mat[cur_pos, next_int]\n  final_pos += cur_dist\n  cur_pos = mod(cur_pos + cur_dist, 6)\n  cur_pos = cur_pos == 0 ? 6 : cur_pos\n\n  return (final_pos, cur_pos)\nend\n\nfor next_p in input_data_1\n  (final_pos, cur_pos) = travel_instruction(\n    convert(String, next_p),\n    cur_pos,\n    final_pos\n  )\nend\n\nThe robot travelled 3958 in total."
+  },
+  {
+    "objectID": "SOLUTIONS/2026/Day_02.html#part-2",
+    "href": "SOLUTIONS/2026/Day_02.html#part-2",
+    "title": "Day 1",
+    "section": "PART 2",
+    "text": "PART 2\n\n\n\n\n\n\nNote\n\n\n\nRearrange the instructions to maximize the travelled distance!\n\n\n\nThe solution\nI’m glad I’ve coded the distance matrix :D\nI guess, I’ll have to choose first all the ‘r’s (because it’s starting from ’r’), then maximize the distance each time depending on where it will land after using all the instructions of the same type.\n\nstart_pos = 1;\nused_start_pos = Int64[]; # in the beginning, I haven't used any instructions\nall_pos = collect(1:6)\n\nwhile length(used_start_pos) != 6\n  cur_row_idx = mod(start_pos, 6)\n  cur_row_idx = cur_row_idx == 0 ? 6 : cur_row_idx\n  cur_dist_mat_row = copy(dist_mat[cur_row_idx, :])\n  cur_dist_mat_row[used_start_pos] .= 0\n  (cur_max_dist, cur_max_instrux) = findmax(cur_dist_mat_row)\n  cur_max_instrux_letter = [k for (k, v) in chars2int if v == cur_max_instrux][1]\n  all_cur_instrux = filter(x -&gt; x == cur_max_instrux_letter, input_data_1)\n  for next_p in all_cur_instrux\n    (start_pos, cur_row_idx) = travel_instruction(\n      convert(String, next_p),\n      cur_row_idx,\n      start_pos\n    )\n  end\n  push!(used_start_pos, cur_max_instrux)\nend\nstart_pos -= 1; # I started from 1, while I should have from 0\n\nThe maximal distance is 6511!"
   },
   {
     "objectID": "YEARS/2023.html",

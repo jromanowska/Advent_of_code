@@ -84,13 +84,74 @@ Then, for each input letter, I'll add the number from the matrix.
 #| label: solution1
 final_pos = 0;
 cur_pos = 1;
-for next_p in input_data_1
-  next_int = chars2int[next_p]
+
+function travel_instruction(
+  instr::String,
+  cur_pos::Int64,
+  final_pos::Int64;
+  chars2int = chars2int,
+  dist_mat = dist_mat
+)
+  next_int = chars2int[instr]
   cur_dist = dist_mat[cur_pos, next_int]
   final_pos += cur_dist
   cur_pos = mod(cur_pos + cur_dist, 6)
   cur_pos = cur_pos == 0 ? 6 : cur_pos
+
+  return (final_pos, cur_pos)
+end
+
+for next_p in input_data_1
+  (final_pos, cur_pos) = travel_instruction(
+    convert(String, next_p),
+    cur_pos,
+    final_pos
+  )
 end
 ```
 
 The robot travelled `{julia} final_pos` in total.
+
+## PART 2
+
+::: {.callout-note}
+
+Rearrange the instructions to maximize the travelled distance!
+
+:::
+
+### The solution
+
+I'm glad I've coded the distance matrix :D
+
+I guess, I'll have to choose first all the 'r's (because it's starting from 'r'),
+then maximize the distance each time depending on where it will land after
+using all the instructions of the same type.
+
+```{julia}
+#| label: solution2
+start_pos = 1;
+used_start_pos = Int64[]; # in the beginning, I haven't used any instructions
+all_pos = collect(1:6)
+
+while length(used_start_pos) != 6
+  cur_row_idx = mod(start_pos, 6)
+  cur_row_idx = cur_row_idx == 0 ? 6 : cur_row_idx
+  cur_dist_mat_row = copy(dist_mat[cur_row_idx, :])
+  cur_dist_mat_row[used_start_pos] .= 0
+  (cur_max_dist, cur_max_instrux) = findmax(cur_dist_mat_row)
+  cur_max_instrux_letter = [k for (k, v) in chars2int if v == cur_max_instrux][1]
+  all_cur_instrux = filter(x -> x == cur_max_instrux_letter, input_data_1)
+  for next_p in all_cur_instrux
+    (start_pos, cur_row_idx) = travel_instruction(
+      convert(String, next_p),
+      cur_row_idx,
+      start_pos
+    )
+  end
+  push!(used_start_pos, cur_max_instrux)
+end
+start_pos -= 1; # I started from 1, while I should have from 0
+```
+
+The maximal distance is `{julia} start_pos`!
