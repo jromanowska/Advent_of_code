@@ -6,4 +6,4 @@ Choose year:
 
 - [2023](YEARS/2023.html)
 - [2022](YEARS/2022.html)
-
+- [2026](YEARS/2026.html)

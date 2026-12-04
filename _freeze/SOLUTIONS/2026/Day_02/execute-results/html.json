@@ -1,0 +1,12 @@
+{
+  "hash": "4b4f41343bfca5f072b750973a946681",
+  "result": {
+    "engine": "julia",
+    "markdown": "---\ntitle: \"Day 1\"\nauthor: \"Julia Romanowska\"\ndate: \"2026-12-04\"\n---\n\n\n\n## The input\n\n::: {#read_data .cell execution_count=1}\n``` {.julia .cell-code}\ninput_file = joinpath(base_dir, \"DATA\", \"2026\", \"input_day_02.txt\")\ninput_data_1 = readdlm(input_file, ' ', String, '\\n')[1, 1] |>\n  x -> split(x, \"\");\n```\n:::\n\n\n\nInput file contains 1086 instructions for how the\nrobot will move along the path:\n\n```\nroygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv...\n```\n\nHere are first 10 moves:\n\n::: {#6 .cell execution_count=1}\n``` {.julia .cell-code}\nfirst(input_data_1, 10)\n```\n\n::: {.cell-output .cell-output-display execution_count=1}\n```\n10-element Vector{SubString{String}}:\n \"o\"\n \"g\"\n \"o\"\n \"g\"\n \"b\"\n \"r\"\n \"r\"\n \"r\"\n \"b\"\n \"g\"\n```\n:::\n:::\n\n\n\n## PART 1\n\n### The puzzle\n\n::: {.callout-note}\n\nHow far will the robot be from the start in the end of the instructions?\n\n:::\n\n### The solution\n\nI need a matrix of distances where each row will give a starting point and\neach column -- next point:\n\n::: {#cell-dist-mat .cell execution_count=1}\n\n::: {#dist-mat .cell-output .cell-output-display execution_count=1}\n```\n6×6 Matrix{Int64}:\n 6  1  2  3  4  5\n 5  6  1  2  3  4\n 4  5  6  1  2  3\n 3  4  5  6  1  2\n 2  3  4  5  6  1\n 1  2  3  4  5  6\n```\n:::\n:::\n\n\n\nAnd to get correct distance, I'll need a dictionary:\n\n::: {#dict .cell execution_count=1}\n``` {.julia .cell-code}\nchars2int = Dict(\n  \"r\" => 1,\n  \"o\" => 2,\n  \"y\" => 3,\n  \"g\" => 4,\n  \"b\" => 5,\n  \"v\" => 6\n);\n```\n:::\n\n\n\nThen, for each input letter, I'll add the number from the matrix.\n\n::: {#solution1 .cell execution_count=1}\n``` {.julia .cell-code}\nfinal_pos = 0;\ncur_pos = 1;\nfor next_p in input_data_1\n  next_int = chars2int[next_p]\n  cur_dist = dist_mat[cur_pos, next_int]\n  final_pos += cur_dist\n  cur_pos = mod(cur_pos + cur_dist, 6)\n  cur_pos = cur_pos == 0 ? 6 : cur_pos\nend\n```\n:::\n\n\n\nThe robot travelled 3958 in total.\n\n",
+    "supporting": [
+      "Day_02_files"
+    ],
+    "filters": [],
+    "includes": {}
+  }
+}
