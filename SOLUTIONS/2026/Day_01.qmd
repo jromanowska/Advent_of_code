@@ -1,0 +1,95 @@
+---
+title: "Day 1"
+author: "Julia Romanowska"
+date: today
+---
+
+```{julia}
+#| label: setup
+#| include: false
+using DelimitedFiles
+using CSV, DataFrames, DataFramesMeta
+using PrettyTables
+
+base_dir = dirname(Base.active_project());
+```
+
+## The input
+
+```{julia}
+#| label: read_data1
+input_file = joinpath(base_dir, "DATA", "2026", "input_day_01.txt")
+input_data_1 = readdlm(input_file, ' ', Int64, '\n')[:, 1];
+first(input_data_1, 10)
+```
+
+Input file contains `{julia} length(input_data_1)` numbers.
+
+```{julia}
+unique_nrs = unique(input_data_1);
+```
+
+There are `{julia} length(unique_nrs)` unique numbers.
+
+## PART 1
+
+### The puzzle
+
+::: {.callout-note}
+
+I need to find the three most often occurring numbers and multiply them.
+
+:::
+
+There are many numbers!
+
+### The solution
+
+```{julia}
+#| label: tbl-solution_1
+#| tbl-cap: "Most common occurring IDs in the input"
+input_data_df = DataFrame(nr = sort(input_data_1))
+most_freq_nr = @chain input_data_df begin
+  groupby(:nr)
+  combine(nrow)
+  sort(:nrow, rev = true)
+  first(3)
+end
+pretty_table(
+  most_freq_nr;
+  backend = :html,
+  column_labels = ["ID", "freq"]
+)
+```
+
+The multiplication of those gives `{julia} reduce(*, most_freq_nr.nr)`.
+
+## PART 2
+
+### The puzzle
+
+::: {.callout-note}
+
+Which three numbers appear least often?
+
+:::
+
+### The solution
+
+```{julia}
+#| label: tbl-solution_2
+#| tbl-cap: "Least often occurring IDs in the input"
+least_freq_nr = @chain input_data_df begin
+  groupby(:nr)
+  combine(nrow)
+  sort(:nrow)
+  first(3)
+end
+pretty_table(
+  least_freq_nr;
+  backend = :html,
+  column_labels = ["ID", "freq"]
+)
+```
+
+The multiplication of those gives `{julia} reduce(*, least_freq_nr.nr)`.

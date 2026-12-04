@@ -18,6 +18,8 @@ website:
         text: "2022"
       - href: YEARS/2023.qmd
         text: "2023"
+      - href: YEARS/2026.qmd
+        text: "2026"
       - href: https://github.com/jromanowska
         text: GitHub
 
