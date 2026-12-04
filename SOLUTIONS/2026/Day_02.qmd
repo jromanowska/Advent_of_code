@@ -1,0 +1,96 @@
+---
+title: "Day 1"
+author: "Julia Romanowska"
+date: "2026-12-04"
+---
+
+```{julia}
+#| label: setup
+#| include: false
+using DelimitedFiles
+using CSV, DataFrames, DataFramesMeta
+using PrettyTables
+
+base_dir = dirname(Base.active_project());
+```
+
+## The input
+
+```{julia}
+#| label: read_data
+input_file = joinpath(base_dir, "DATA", "2026", "input_day_02.txt")
+input_data_1 = readdlm(input_file, ' ', String, '\n')[1, 1] |>
+  x -> split(x, "");
+```
+
+Input file contains `{julia} length(input_data_1)` instructions for how the
+robot will move along the path:
+
+```
+roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv...
+```
+
+Here are first 10 moves:
+
+```{julia}
+first(input_data_1, 10)
+```
+
+## PART 1
+
+### The puzzle
+
+::: {.callout-note}
+
+How far will the robot be from the start in the end of the instructions?
+
+:::
+
+### The solution
+
+I need a matrix of distances where each row will give a starting point and
+each column -- next point:
+
+```{julia}
+#| label: dist-mat
+#| echo: false
+dist_mat = [
+  6 1 2 3 4 5;
+  5 6 1 2 3 4;
+  4 5 6 1 2 3;
+  3 4 5 6 1 2;
+  2 3 4 5 6 1;
+  1 2 3 4 5 6
+]
+```
+
+And to get correct distance, I'll need a dictionary:
+
+```{julia}
+#| label: dict
+chars2int = Dict(
+  "r" => 1,
+  "o" => 2,
+  "y" => 3,
+  "g" => 4,
+  "b" => 5,
+  "v" => 6
+);
+```
+
+Then, for each input letter, I'll add the number from the matrix.
+
+```{julia}
+#| label: solution1
+final_pos = 0;
+cur_pos = 1;
+for next_p in input_data_1
+  next_int = chars2int[next_p]
+  cur_dist = dist_mat[cur_pos, next_int]
+  final_pos += cur_dist
+  cur_pos = mod(cur_pos + cur_dist, 6)
+  cur_pos = cur_pos == 0 ? 6 : cur_pos
+end
+```
+
+The robot travelled `{julia} final_pos` in total.
