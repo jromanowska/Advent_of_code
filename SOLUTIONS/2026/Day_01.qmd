@@ -1,7 +1,7 @@
 ---
 title: "Day 1"
 author: "Julia Romanowska"
-date: today
+date: "2026-12-04"
 ---
 
 ```{julia}

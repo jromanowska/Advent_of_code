@@ -1,7 +1,6 @@
 ---
 title: "Day 1"
 author: "Julia Romanowska"
-jupyter: julia-1.9
 ---
 
 ```{julia}
